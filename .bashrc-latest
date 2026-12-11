@@ -2,7 +2,7 @@
 # ~/.bashrc
 #
 
-. ~/.git-prompt.bash
+[[ -f ~/.git-prompt.bash ]] && . ~/.git-prompt.bash
 
 precmd() {
     echo `git_prompt_precmd`
@@ -70,25 +70,23 @@ extract () {
    fi
  }
 
-
 deps() {
   if [ "$1" == "p" ]
   then
     sudo pacman -Si "$2" |sed -n '/Depends\ On/,/:/p'|sed '$d'|cut -d: -f2
   elif [ "$1" == "y" ]
   then
-    yay -Si "$2" |sed -n '/Depends\ On/,/:/p'|sed '$d'|cut -d: -f2
+    trizen -Si "$2" |sed -n '/Depends\ On/,/:/p'|sed '$d'|cut -d: -f2
   fi  
 }
-
 gitclone() {
   if (( $# == 2 )); then
     if [ "$1" == "gh" ]
     then
-      git clone https://USERNAME:PASSWORDGH@github.com/USERNAME/"$2".git
+      git clone git@github.com:"${GH_USER:-$USER}"/"$2".git
     elif [ "$1" == "gl" ]
     then
-      git clone https://USERNAME83:PASSWORDGL@gitlab.com/USERNAME83/"$2".git
+      git clone git@gitlab.com:"${GL_USER:-$USER}"/"$2".git
     fi
   elif (( $# == 1 )); then
   fpath=$(echo "$1" | awk '{print $NF}' FS=/ | awk '{print $1}' FS=.)
@@ -98,10 +96,10 @@ gitclone() {
 gitremote() {
   if [ "$1" == "gh" ]
   then
-    git remote add origin https://USERNAME:PASSWORDGH@github.com/USERNAME/"$2".git
+    git remote add origin git@github.com:"${GH_USER:-$USER}"/"$2".git
   elif [ "$1" == "gl" ]
   then
-    git remote add origin https://USERNAME83:PASSWORDGL@gitlab.com/USERNAME83/"$2".git
+    git remote add origin git@gitlab.com:"${GL_USER:-$USER}"/"$2".git
   fi
 }
 
@@ -160,16 +158,16 @@ alias psr="sudo pacman -Ss --color auto"
 alias pdep="deps p"
 alias pclean="sudo pacman -Rns \$(pacman -Qtdq)"
 
-# yay as aur helper - updates everything
-alias pksyua="yay -Syu --noconfirm"
-alias upall="yay -Syu --noconfirm"
-alias yins="yay -S --color auto"
-alias yrm="yay -R --color auto"
-alias ysr="yay -Ss --color auto"
+# trizen as aur helper - updates everything
+alias pksyua="trizen -Syu --noconfirm"
+alias upall="trizen -Syu --noconfirm"
+alias yins="trizen -S"
+alias yrm="trizen -R"
+alias ysr="trizen -Ss"
 alias ydep="deps y"
 
 #generate repo databases
-alias add-repo="repo-add hefftor-repo.db.tar.gz *.pkg.tar.xz"
+alias add-repo="repo-add hefftor-repo.db.tar.gz *.pkg.tar.zst"
 
 #ps
 alias psa="ps auxf"
@@ -192,16 +190,13 @@ alias bupskel='cp -Rf /etc/skel ~/.skel-backup-$(date +%Y.%m.%d-%H.%M.%S)'
 
 #get fastest mirrors in your neighborhood 
 alias mirror="sudo reflector -f 30 -l 30 --number 10 --verbose --save /etc/pacman.d/mirrorlist"
-alias mirrord="sudo reflector --latest 30 --number 10 --sort delay --save /etc/pacman.d/mirrorlist"
-alias mirrors="sudo reflector --latest 30 --number 10 --sort score --save /etc/pacman.d/mirrorlist"
-alias mirrora="sudo reflector --latest 30 --number 10 --sort age --save /etc/pacman.d/mirrorlist"
-#our experimental - best option for the moment
-alias mirrorx="sudo reflector --age 6 --latest 20  --fastest 20 --threads 20 --sort rate --protocol https --save /etc/pacman.d/mirrorlist"
+alias mirrord="sudo reflector --latest 50 --number 20 --sort delay --save /etc/pacman.d/mirrorlist"
+alias mirrors="sudo reflector --latest 50 --number 20 --sort score --save /etc/pacman.d/mirrorlist"
+alias mirrora="sudo reflector --latest 50 --number 20 --sort age --save /etc/pacman.d/mirrorlist"
 
 
 #copy bashrc-latest over on bashrc - cb= copy bashrc
 alias cb="sudo cp /etc/skel/.bashrc-latest /etc/skel/.bashrc && cp /etc/skel/.bashrc-latest ~/.bashrc && cp /etc/skel/.bashrc-latest ~/.bashrc-latest && source ~/.bashrc"
-alias ci="sudo cp /etc/skel/.inputrc-latest /etc/skel/.inputrc && cp /etc/skel/.inputrc-latest ~/.inputrc && cp /etc/skel/.inputrc-latest ~/.inputrc-latest"
 
 #switch between bash and zsh
 alias tobash="sudo chsh $USER -s /bin/bash && echo 'Now log out.'"
@@ -223,6 +218,9 @@ alias grd="git rm -r"
 alias gra="gitremote"
 alias gcln="gitclone"
 
+# alias serv="ssh USER@192.168.1.3"
+# alias servseed="ssh USER@joker.seedhost.eu"
+
 #hardware info --short
 alias hw="hwinfo --short"
 
@@ -231,19 +229,19 @@ alias eZ="vim ~/.bashrc"
 
 alias ~="cd ~ && source ~/.bashrc"
 
-alias yt='youtube-dl --recode-video mp4'
+alias yt='yt-dlp --recode-video mp4'
 
-#youtube-dl
-alias yta-aac="youtube-dl --extract-audio --audio-format aac "
-alias yta-best="youtube-dl --extract-audio --audio-format best "
-alias yta-flac="youtube-dl --extract-audio --audio-format flac "
-alias yta-m4a="youtube-dl --extract-audio --audio-format m4a "
-alias yta-mp3="youtube-dl --extract-audio --audio-format mp3 "
-alias yta-opus="youtube-dl --extract-audio --audio-format opus "
-alias yta-vorbis="youtube-dl --extract-audio --audio-format vorbis "
-alias yta-wav="youtube-dl --extract-audio --audio-format wav "
+#yt-dlp
+alias yta-aac="yt-dlp --extract-audio --audio-format aac "
+alias yta-best="yt-dlp --extract-audio --audio-format best "
+alias yta-flac="yt-dlp --extract-audio --audio-format flac "
+alias yta-m4a="yt-dlp --extract-audio --audio-format m4a "
+alias yta-mp3="yt-dlp --extract-audio --audio-format mp3 "
+alias yta-opus="yt-dlp --extract-audio --audio-format opus "
+alias yta-vorbis="yt-dlp --extract-audio --audio-format vorbis "
+alias yta-wav="yt-dlp --extract-audio --audio-format wav "
 
-alias ytv-best="youtube-dl -f bestvideo+bestaudio "
+alias ytv-best="yt-dlp -f bestvideo+bestaudio "
 
 alias rmd='rm -r'
 alias srm='sudo rm'
@@ -264,12 +262,12 @@ alias cleanup='sudo pacman -Rns $(pacman -Qtdq)'
 #get the error messages from journalctl
 alias jctl="journalctl -p 3 -xb"
 
-#vim
-alias nlightdm="sudo vim /etc/lightdm/lightdm.conf"
+#nano
+alias nsddm="sudo vim /etc/sddm.conf"
 alias npacman="sudo vim /etc/pacman.conf"
 alias ngrub="sudo vim /etc/default/grub"
 alias nmkinitcpio="sudo vim /etc/mkinitcpio.conf"
-alias nhefflogout="sudo vim /etc/oblogout.conf"
+alias nhefflogout="sudo vim /etc/hefflogout.conf"
 
 #shutdown or reboot
 alias ssn="sudo shutdown now"
@@ -283,9 +281,7 @@ shopt -s dotglob
 shopt -s histappend # do not overwrite history
 shopt -s expand_aliases # expand aliases
 # shopt -s nocasematch
-## Case insensitive tab completion in Bash
-bind "set completion-ignore-case on"
-bind "set show-all-if-ambiguous on"
+
 
 #create a file called .bashrc-personal and put all your personal aliases
 #in there. They will not be overwritten by skel.
@@ -294,6 +290,6 @@ bind "set show-all-if-ambiguous on"
 
 # (cat ~/.cache/wal/sequences &)
 # export _JAVA_AWT_WM_NONREPARENTING=1
-clear && hfetch
+clear && command -v neofetch >/dev/null && neofetch
 EDITOR=vim
 
