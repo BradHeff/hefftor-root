@@ -5,8 +5,8 @@
 # for ssh logins, install and configure the libpam-umask package.
 #umask 022
 
-# for qt5 apps
-export QT_STYLE_OVERRIDE=GTK+
+# Qt 5 and Qt 6 apps use the Hefftor-Dark Kvantum theme
+export QT_STYLE_OVERRIDE=kvantum
 
 # include sbin in PATH
 if [ -d "/sbin" ] ; then
